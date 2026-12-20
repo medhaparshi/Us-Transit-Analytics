@@ -4,6 +4,17 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+MODE_LABELS = {
+    "MB": "Bus (MB)",
+    "HR": "Heavy Rail (HR)",
+    "CR": "Commuter Rail (CR)",
+    "LR": "Light Rail (LR)",
+    "DR": "Demand Response (DR)",
+    "FB": "Ferryboat (FB)",
+    "RB": "Bus Rapid Transit (RB)",
+    "TB": "Trolleybus (TB)",
+}
+
 os.makedirs("outputs", exist_ok=True)
 sns.set_theme(style="whitegrid")
 
@@ -79,6 +90,7 @@ HAVING SUM(UPT) >= 50000000
 ORDER BY billions_upt_2025 DESC;
 """
 modes_2025_df = pd.read_sql_query(q_modes_2025, conn)
+modes_2025_df["mode_label"] = modes_2025_df["Mode"].map(MODE_LABELS).fillna(modes_2025_df["Mode"])
 print("\n--- 2025 Major Modes (>=50M trips) ---")
 print(modes_2025_df.to_string(index=False))
 
@@ -121,11 +133,11 @@ plt.tight_layout()
 plt.savefig("outputs/annual_ridership.png", dpi=150)
 plt.close()
 
-plt.figure(figsize=(9, 4.8))
-sns.barplot(data=modes_2025_df, x="trips_per_vrh", y="Mode", color="#2f855a")
+plt.figure(figsize=(9.5, 4.8))
+sns.barplot(data=modes_2025_df, x="trips_per_vrh", y="mode_label", color="#2f855a")
 plt.title("2025 Service Intensity by Major Mode (Trips per Revenue Hour)", fontsize=13, fontweight="bold")
 plt.xlabel("Trips per Vehicle Revenue Hour")
-plt.ylabel("Mode Code")
+plt.ylabel("Transit Mode")
 plt.tight_layout()
 plt.savefig("outputs/mode_efficiency_2025.png", dpi=150)
 plt.close()
