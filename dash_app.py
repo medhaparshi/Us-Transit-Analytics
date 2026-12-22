@@ -16,7 +16,7 @@ MODE_LABELS = {
 
 
 def load_data(db_path: str = "transit.db") -> pd.DataFrame:
-    # Read cleaned transit table from SQLite
+    # Load cleaned transit rows from SQLite
     with sqlite3.connect(db_path) as conn:
         df = pd.read_sql_query(
             """
@@ -29,10 +29,19 @@ def load_data(db_path: str = "transit.db") -> pd.DataFrame:
     return df
 
 
+def build_slider_marks(year_list: list[int]) -> dict[int, str]:
+    min_y, max_y = min(year_list), max(year_list)
+    marks = {y: str(y) for y in year_list if y % 5 == 0}
+    marks[min_y] = str(min_y)
+    marks[max_y] = str(max_y)
+    return marks
+
+
 df = load_data()
 years = sorted(df["year"].dropna().unique().astype(int).tolist())
 states = ["All States"] + sorted(df["State"].dropna().unique().tolist())
 modes = sorted(df["Mode"].dropna().unique().tolist())
+slider_marks = build_slider_marks(years)
 
 app = Dash(__name__)
 
@@ -42,7 +51,7 @@ app.layout = html.Div(
         html.H1("U.S. Transit Analytics Dashboard (Dash)"),
         html.P("Filter NTD ridership data stored in transit.db by year range, state, and mode."),
         html.Div(
-            style={"display": "grid", "gridTemplateColumns": "repeat(3, 1fr)", "gap": "16px", "marginBottom": "20px"},
+            style={"display": "grid", "gridTemplateColumns": "repeat(3, 1fr)", "gap": "20px", "marginBottom": "20px"},
             children=[
                 html.Div(
                     children=[
@@ -52,8 +61,8 @@ app.layout = html.Div(
                             min=min(years),
                             max=max(years),
                             step=1,
-                            value=[2018, 2025],
-                            marks={y: str(y) for y in years if y % 2 == 0 or y in (min(years), max(years))},
+                            value=[min(years), max(years)],
+                            marks=slider_marks,
                         ),
                     ]
                 ),
@@ -69,7 +78,7 @@ app.layout = html.Div(
                         dcc.Dropdown(
                             id="mode-dropdown",
                             options=[{"label": MODE_LABELS.get(m, m), "value": m} for m in modes],
-                            value=["MB", "HR", "FB"],
+                            value=modes,
                             multi=True,
                         ),
                     ]
@@ -78,6 +87,11 @@ app.layout = html.Div(
         ),
         html.Div(id="kpi-summary", style={"marginBottom": "20px", "fontWeight": "bold"}),
         dcc.Graph(id="annual-trend-chart"),
+        html.P(
+            "Note: 2026 reflects partial-year reported months rather than a full calendar year, "
+            "which can make 2026 totals look lower than prior full years.",
+            style={"color": "#555", "fontSize": "0.9rem", "marginTop": "-8px", "marginBottom": "24px"},
+        ),
         dcc.Graph(id="mode-efficiency-chart"),
     ],
 )
@@ -107,7 +121,11 @@ def update_dashboard(year_range, selected_state, selected_modes):
     total_vrh = filtered["VRH"].sum()
     trips_per_vrh = (total_trips / total_vrh) if total_vrh and total_vrh > 0 else 0.0
     trips_text = f"{total_trips / 1e9:.2f}B" if total_trips >= 1e9 else f"{total_trips / 1e6:.1f}M"
-    kpi_text = f"Total Trips (UPT): {trips_text}  |  Vehicle Revenue Hours (VRH): {total_vrh / 1e6:.1f}M  |  Trips per VRH: {trips_per_vrh:.1f}"
+    kpi_text = (
+        f"Total Trips (UPT): {trips_text}  |  "
+        f"Vehicle Revenue Hours (VRH): {total_vrh / 1e6:.1f}M  |  "
+        f"Trips per VRH: {trips_per_vrh:.1f}"
+    )
 
     annual_df = (
         filtered.groupby("year", as_index=False)["UPT"]
