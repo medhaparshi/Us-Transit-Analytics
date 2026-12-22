@@ -42,10 +42,7 @@ def load_data(db_path: str = "transit.db") -> pd.DataFrame:
 
 def build_slider_marks(year_list: list[int]) -> dict[int, str]:
     min_y, max_y = min(year_list), max(year_list)
-    marks = {y: str(y) for y in year_list if y % 5 == 0}
-    marks[min_y] = str(min_y)
-    marks[max_y] = str(max_y)
-    return marks
+    return {y: str(y) for y in year_list if y % 5 == 0 and min_y < y < max_y}
 
 
 df = load_data()
@@ -55,6 +52,7 @@ modes = sorted(df["Mode"].dropna().unique().tolist())
 slider_marks = build_slider_marks(years)
 
 app = Dash(__name__)
+server = app.server
 
 app.layout = html.Div(
     style={"maxWidth": "1100px", "margin": "0 auto", "padding": "24px", "fontFamily": "sans-serif"},
@@ -101,7 +99,7 @@ app.layout = html.Div(
         html.P(
             "Note: 2026 reflects partial-year reported months rather than a full calendar year, "
             "which can make 2026 totals look lower than prior full years.",
-            style={"color": "#555", "fontSize": "0.9rem", "marginTop": "-8px", "marginBottom": "24px"},
+            style={"color": "#555", "fontSize": "0.9rem", "marginTop": "8px", "marginBottom": "24px"},
         ),
         dcc.Graph(id="mode-efficiency-chart"),
     ],
