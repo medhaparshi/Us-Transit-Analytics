@@ -12,6 +12,17 @@ MODE_LABELS = {
     "FB": "Ferryboat (FB)",
     "RB": "Bus Rapid Transit (RB)",
     "TB": "Trolleybus (TB)",
+    "TR": "Aerial Tramway (TR)",
+    "IP": "Inclined Plane (IP)",
+    "MG": "Monorail/Automated Guideway (MG)",
+    "SR": "Streetcar Rail (SR)",
+    "CC": "Cable Car (CC)",
+    "YR": "Hybrid Rail (YR)",
+    "CB": "Commuter Bus (CB)",
+    "PB": "Publico (PB)",
+    "VP": "Vanpool (VP)",
+    "OR": "Other Rail (OR)",
+    "AR": "Alaska Railroad (AR)",
 }
 
 
