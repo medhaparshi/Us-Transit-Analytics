@@ -26,7 +26,7 @@ Monthly agency-level totals do not capture fare changes, route-level demand, or 
 ![2025 Mode Efficiency](outputs/mode_efficiency_2025.png)
 
 ## Run Locally
-1. Install dependencies: `pip install -r requirements.txt`
+1. Install dependencies: `pip install pandas dash plotly matplotlib seaborn`
 2. *(Optional)* Run data cleaning & static charts: `python3 run_analysis.py`
 3. Run the interactive dashboard: `python3 dash_app.py`
 4. Open `http://127.0.0.1:8050/` in your browser.
